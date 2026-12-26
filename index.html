@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>BatchScope · Inference simulator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent);min-width:0}
+button,select,input:not([type=range]),.link{font-size:13px;font-weight:550;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:var(--r);min-height:38px}
+select{max-width:100%}
+button,select,input[type=range],summary{cursor:pointer}
+button:hover,.link:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.on,.cta,.cta:hover{color:var(--on);background:var(--accent);border-color:var(--accent)}
+button.flat{border:0;background:none;padding:6px;color:var(--muted)}
+a{color:inherit;text-decoration:none}
+a:hover,button.flat:hover{color:var(--accent)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(29px,3vw,43px);line-height:1.1;letter-spacing:-.054em;font-weight:650}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.035em}
+h3{font-size:14px;font-weight:650}
+p{color:var(--muted);font-size:14px}small,.small{font-size:12px;color:var(--muted)}
+.mono,.eyebrow,output,td,dd{font:13px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:600;text-transform:uppercase}
+.row,nav,.bar,.heading,.brand,.actions,footer,.spread,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.bar,.heading,footer{justify-content:space-between}
+.wrap{margin:0 auto;width:min(94%,1350px)}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{min-height:70px;padding:12px 0}
+.brand{font-weight:730;font-size:22px;letter-spacing:-1px;gap:9px}
+.brand svg{width:32px;height:32px;color:var(--accent)}
+.brand small{letter-spacing:.1px;font-size:12px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;font-weight:500}
+nav{gap:22px;color:var(--muted);font-size:13px}
+.heading{padding:32px 0 24px;gap:18px}
+.heading p{margin-top:9px;max-width:720px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--card);min-width:0;overflow:hidden}
+.padded{padding:21px}
+.panelHead{padding:17px 21px;border-bottom:1px solid var(--line);min-height:62px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.stat{padding:20px 22px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(22px,2.25vw,34px);letter-spacing:-.05em;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.accent{color:var(--accent)}.muted{color:var(--muted)}.bad{color:var(--bad)}.good{color:var(--good)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.legend{font-size:12px;color:var(--muted);gap:14px}
+.dot{display:inline-block;width:9px;height:9px;background:currentColor;border-radius:3px;margin-right:6px}
+.chip{font:12px/1.4 ui-monospace,monospace;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.scroller{overflow:auto;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+td,th{padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:550;background:var(--soft);color:var(--muted);text-align:left}
+tbody tr:last-child td{border:0}tbody tr:hover{background:var(--soft)}
+label{font-size:13px;font-weight:550}
+.control{display:block}input[type=range]{width:100%;margin:10px 0 0;display:block}
+output{color:var(--accent);font-weight:bold}
+summary{font-size:13px;font-weight:600}
+details p{margin-top:10px;font-size:13px}
+footer{font-size:12px;color:var(--muted);padding:24px 0 30px}
+#notice:not(:empty){border:1px solid var(--bad);padding:12px;color:var(--bad);border-radius:var(--r);margin:12px 0;overflow-wrap:anywhere}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:26px;border-radius:var(--card);width:min(92vw,565px)}
+dialog::backdrop{background:rgba(5,13,25,.57)}
+dialog p{margin-top:14px;line-height:1.7}dialog a{text-decoration:underline}
+button svg{vertical-align:-3px;margin-right:5px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ .wrap{width:92%}.brand small,nav .wide{display:none}
+ .heading{padding:23px 0 17px}.bar{min-height:60px}nav{gap:12px}
+ .strip{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .padded,.panelHead{padding:15px}.actions{gap:7px}
+ button,select,.link{padding:8px 10px}
+}
+:root{--bg:#091018;--panel:#101b28;--soft:#142433;--fg:#edf5fa;--muted:#a0b3c4;--line:#283746;--accent:#4ee2be;--on:#081714;--bad:#ff9a79;--good:#59edbc;--r:7px;--card:13px}
+.desk{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:18px}
+#policies{gap:7px}#policies button{text-align:left}#policies .on{background:#123735;color:var(--accent)}
+#plot{padding:14px 20px 3px}
+.scale,.request{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:6px}
+.scale .row{justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:6px}
+.request{background:none;border:0;width:100%;padding:0;text-align:left;min-height:23px;color:var(--muted);font-size:11px}
+.request:hover,.request.selected{color:var(--accent);background:#203042}
+.track{position:relative;height:100%;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 25%)}
+.track i{position:absolute;height:11px;top:6px;min-width:1px;border-radius:2px}
+.track:after{content:"";position:absolute;top:0;bottom:0;left:var(--cursor);border-left:1px solid #fff}
+#replay{padding:10px 20px 16px}#cursor{flex:1;margin:0}#clock{min-width:65px}
+#frame{background:var(--soft);padding:12px 21px;color:var(--muted);font-size:13px;justify-content:space-between}
+#chosen{font-weight:500;font-size:13px;overflow-wrap:anywhere}
+#result{background:#123735}#result p{color:#cbf9ee}
+#sliders{gap:20px}
+.lane{height:14px;background:#223243;position:relative;border-radius:4px;overflow:hidden}
+.lane i{position:absolute;height:100%;background:var(--accent)}
+@media(max-width:920px){.desk{grid-template-columns:100%}#policies{grid-template-columns:repeat(3,1fr)}#sliders{grid-template-columns:1fr 1fr}#policies button{text-align:center;font-size:12px}}
+@media(max-width:550px){#plot{padding:12px}#policies button{padding:7px 2px}#sliders{gap:14px}#sliders label,#sliders output{font-size:11px}.scale .row{font-size:9px}}
+
+</style>
+</head><body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 8h16M2 16h9m4 0h15M2 24h21" stroke-linecap="round"/><circle cx="25" cy="8" r="3"/></svg>BatchScope <small>Inference simulator</small></div>
+<nav><a class="wide" href="https://samyak39.github.io/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/batchscope">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Explore the cost of waiting</h1><p>Replay a synthetic workload across three scheduling policies. All times are simulated.</p></div>
+<div class="actions"><button id="reset">Reset</button><button id="upload"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4"/></svg>Import JSON</button><input hidden type="file" accept=".json,application/json" id="inputFile"><button class="cta" id="save">Export report ↓</button></div></div>
+<div id="notice" role="alert"></div>
+<div class="strip panel" id="stats"></div>
+<div class="desk">
+<aside class="panel padded stack">
+ <div class="spread"><h2>Workload</h2><span id="total" class="chip"></span></div>
+ <select aria-label="Workload" id="work"><option value="burst">Burst traffic</option><option value="chat">Steady chat</option><option value="long">Long context</option></select>
+ <div class="spread"><small id="seed">Seed 73</small><button id="shuffle">New sample ↻</button></div>
+ <hr><h2>Scheduler</h2>
+ <div id="policies" class="stack"></div>
+ <div class="stack" id="sliders"></div>
+ <details><summary>Timing model</summary><p>Each iteration costs 3 ms plus 0.035 ms per input token and 0.38 ms per output token. Each active request gets one prefill chunk or one decoded token per step.</p></details>
+</aside>
+<div class="stack">
+ <section class="panel">
+  <div class="panelHead spread"><h2>Request timeline</h2><div class="legend"><span><i class="dot" style="color:#52637d"></i>Queued</span><span><i class="dot" style="color:#bf9bff"></i>Prefill</span><span><i class="dot accent"></i>Decode</span></div></div>
+  <div id="plot"></div>
+  <div class="spread padded" id="replay"><button class="cta" id="play">▶ Replay</button><input type="range" id="cursor" min="0" max="1000" value="360" aria-label="Replay cursor"><output id="clock"></output></div>
+  <div id="frame" class="row"></div>
+  <div class="spread panelHead"><strong id="chosen"></strong><div class="row"><button id="prev" aria-label="Previous requests">←</button><small id="page"></small><button id="next" aria-label="Next requests">→</button></div></div>
+ </section>
+ <section class="panel"><div class="panelHead spread"><h2>Policy comparison</h2><button id="tune">Sweep 18 configurations ↗</button></div><div class="scroller" id="comparison"></div><div id="result" hidden class="padded"></div></section>
+ <section class="panel"><div class="panelHead spread"><h2>Latency distribution</h2><small>Arrival to completion · p50, p95, p99</small></div><div id="dist" class="padded stack"></div></section>
+</div></div>
+
+</main>
+<footer class="wrap"><span>BatchScope · Built by <a href="https://samyak39.github.io/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
+<dialog id="help"><div class="spread"><h2>About BatchScope</h2><button id="dismiss">Close</button></div><p>Start with Replay, then select a request to see its full timing. Each row separates queueing, prompt processing (prefill) and output generation (decode). TTFT means time to first output token. Each request reserves input plus output tokens until completion.</p>
+<p>Static batches wait for the entire batch to finish. Continuous batches refill at every step. Shortest first uses known output lengths and promotes jobs after two seconds of waiting. Each policy respects the head of its queue, even if a smaller job could fit.</p>
+<p>Import a JSON array with unique string IDs, integer arrivals in milliseconds and positive input and output token counts. The demo supports up to 300 jobs. The model deliberately omits hardware calibration, cache reuse and preemption. Throughput includes idle time. Rejected requests miss the goal and are excluded from latency percentiles.</p><p><button id="example">Download sample JSON ↓</button></p></dialog>
+<script type="module" src="app.mjs"></script></body></html>
